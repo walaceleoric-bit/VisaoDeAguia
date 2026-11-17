@@ -758,29 +758,7 @@ namespace VisaoDeAguia.Services
                     : "🔴";
 
 
-            // ==========================================
-            // MÉDIAS
-            // ==========================================
-
-            string leituraMedias;
-
-            if (resultado.MediasConfirmamCompra)
-            {
-                leituraMedias =
-                    "🟢 Alinhadas para compra";
-            }
-            else if (resultado.MediasConfirmamVenda)
-            {
-                leituraMedias =
-                    "🔴 Alinhadas para venda";
-            }
-            else
-            {
-                leituraMedias =
-                    "🟡 Sem alinhamento completo";
-            }
-
-
+      
             // ==========================================
             // RSI
             // ==========================================
@@ -839,49 +817,30 @@ namespace VisaoDeAguia.Services
             // MENSAGEM FINAL
             // ==========================================
 
+            var direcaoTexto =
+                direcaoCompra
+                    ? "POSSÍVEL COMPRA"
+                    : "POSSÍVEL VENDA";
+
+            var avisoNivel =
+                nivelProximo
+                    ? direcaoCompra
+                        ? $"⚠️ Resistência próxima: {resultado.Resistencia:0.########}"
+                        : $"⚠️ Suporte próximo: {resultado.Suporte:0.########}"
+                    : string.Empty;
+
             return
                 "🦅 VISÃO DE ÁGUIA\n\n" +
 
-                $"{emojiDirecao} {resultado.Simbolo} • {resultado.Direcao}\n" +
-                $"⭐ {resultado.Forca} • {resultado.Pontuacao}/100\n" +
-                $"💰 {resultado.PrecoAtual:0.########}\n\n" +
+                $"{emojiDirecao} {resultado.Simbolo} • {direcaoTexto}\n" +
+                $"⭐ Pontuação do sistema: {resultado.Pontuacao}/100\n\n" +
 
+                $"⏰ Analisar entre {inicioReferencia:HH:mm} e {fimReferencia:HH:mm}\n" +
+                "🕯️ Aguarde o padrão de vela para decidir." +
 
-                "📊 CONTEXTO\n" +
-                $"📈 2H: {resultado.Tendencia2H}\n" +
-                $"📈 1H: {resultado.Tendencia1H}\n" +
-                $"📊 30M: {resultado.Estrutura30M}\n" +
-                $"🔄 15M: {resultado.Pullback15M}\n" +
-                $"⚡ 5M: {resultado.Confirmacao5M}\n\n" +
-
-
-                "📐 INDICADORES\n" +
-                $"〽️ Médias 10/50/200: {leituraMedias}\n" +
-                $"📊 RSI 5M: {resultado.Rsi14_5M:F1}\n" +
-                $"📊 RSI 15M: {resultado.Rsi14_15M:F1}\n" +
-                $"➡️ RSI: {leituraRsi}\n" +
-                $"📉 MACD: {leituraMacd}\n" +
-                $"📶 Bollinger: {leituraBollinger}\n\n" +
-
-
-                "📍 MÉDIAS 5M\n" +
-                $"MA10: {resultado.Media10_5M:0.########}\n" +
-                $"MA50: {resultado.Media50_5M:0.########}\n" +
-                $"MA200: {resultado.Media200_5M:0.########}\n\n" +
-
-
-                "🎯 NÍVEIS\n" +
-                $"🛡️ Suporte: {resultado.Suporte:0.########}\n" +
-                $"🚧 Resistência: {resultado.Resistencia:0.########}\n" +
-                $"{leituraRegiao}\n\n" +
-
-
-                "⏱️ TIMING\n" +
-                $"🕐 M5: {horarioVela:HH:mm}\n" +
-                $"⏳ Referência: {inicioReferencia:HH:mm} - {fimReferencia:HH:mm}\n\n" +
-
-
-                $"🎯 {classificacao}";
+                (string.IsNullOrEmpty(avisoNivel)
+                    ? string.Empty
+                    : $"\n\n{avisoNivel}");
         }
     }
 }

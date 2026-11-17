@@ -408,233 +408,73 @@ namespace VisaoDeAguia.Controllers
         }
 
 
-        // ==========================================
-        // MENSAGEM DO TELEGRAM
-        // ==========================================
-
         private static string MontarMensagemTelegram(
-            ResultadoAnalise resultado)
+     ResultadoAnalise resultado)
         {
-            var mensagem =
-                new StringBuilder();
+            var mensagem = new StringBuilder();
 
-            var direcaoCompra =
-                string.Equals(
-                    resultado.Direcao,
-                    "COMPRAR",
-                    StringComparison.OrdinalIgnoreCase);
+            var compra = string.Equals(
+                resultado.Direcao,
+                "COMPRAR",
+                StringComparison.OrdinalIgnoreCase);
 
-            var emojiDirecao =
-                direcaoCompra
-                    ? "🟢"
-                    : "🔴";
+            var venda = string.Equals(
+                resultado.Direcao,
+                "VENDER",
+                StringComparison.OrdinalIgnoreCase);
 
+            var emoji = compra ? "🟢" : venda ? "🔴" : "🟡";
 
-            // ==========================================
-            // MÉDIAS
-            // ==========================================
+            var direcao = compra
+                ? "VIÉS DE COMPRA"
+                : venda
+                    ? "VIÉS DE VENDA"
+                    : resultado.Direcao;
 
-            string leituraMedias;
+            mensagem.AppendLine("🦅 VISÃO DE ÁGUIA");
+            mensagem.AppendLine();
 
-            if (resultado.MediasConfirmamCompra)
+            mensagem.AppendLine(
+                $"{emoji} {resultado.Simbolo} • {direcao}");
+
+            mensagem.AppendLine(
+                $"🔄 Pullback 15M: {resultado.Pullback15M}");
+
+            mensagem.AppendLine(
+                $"⭐ Confluência: {resultado.Pontuacao}/100");
+
+            mensagem.AppendLine();
+
+            mensagem.AppendLine(
+                $"💰 Cotação de referência: " +
+                resultado.PrecoAtual.ToString(
+                    "0.########",
+                    System.Globalization.CultureInfo.InvariantCulture));
+
+            mensagem.AppendLine(
+                $"🕐 Vela de referência: {resultado.DataHora:dd/MM HH:mm}");
+
+            mensagem.AppendLine();
+
+            mensagem.AppendLine(
+                "🕯️ Aguardar sua confirmação no gráfico.");
+
+            if (venda)
             {
-                leituraMedias =
-                    "🟢 COMPRA";
+                mensagem.AppendLine(
+                    "🛡️ Suporte: " +
+                    resultado.Suporte.ToString(
+                        "0.########",
+                        System.Globalization.CultureInfo.InvariantCulture));
             }
-            else if (resultado.MediasConfirmamVenda)
+            else if (compra)
             {
-                leituraMedias =
-                    "🔴 VENDA";
+                mensagem.AppendLine(
+                    "🚧 Resistência: " +
+                    resultado.Resistencia.ToString(
+                        "0.########",
+                        System.Globalization.CultureInfo.InvariantCulture));
             }
-            else
-            {
-                leituraMedias =
-                    "🟡 NEUTRO";
-            }
-
-
-            // ==========================================
-            // RSI
-            // ==========================================
-
-            var leituraRsi =
-                resultado.SituacaoRsi switch
-                {
-                    "Compra" =>
-                        "🟢 COMPRA",
-
-                    "Venda" =>
-                        "🔴 VENDA",
-
-                    _ =>
-                        "🟡 NEUTRO"
-                };
-
-
-            // ==========================================
-            // MACD
-            // ==========================================
-
-            var leituraMacd =
-                resultado.SituacaoMacd switch
-                {
-                    "Compra" =>
-                        "🟢 COMPRA",
-
-                    "Venda" =>
-                        "🔴 VENDA",
-
-                    _ =>
-                        "🟡 NEUTRO"
-                };
-
-
-            // ==========================================
-            // BOLLINGER
-            // ==========================================
-
-            var leituraBollinger =
-                resultado.SituacaoBollinger5M switch
-                {
-                    "Compra" =>
-                        "🟢 COMPRA",
-
-                    "Venda" =>
-                        "🔴 VENDA",
-
-                    _ =>
-                        "🟡 NEUTRO"
-                };
-
-
-            // ==========================================
-            // CABEÇALHO
-            // ==========================================
-
-            mensagem.AppendLine(
-                "🦅 VISÃO DE ÁGUIA");
-
-            mensagem.AppendLine();
-
-            mensagem.AppendLine(
-                $"{emojiDirecao} SINAL {resultado.Simbolo}");
-
-            mensagem.AppendLine();
-
-            mensagem.AppendLine(
-                $"📊 Direção: {resultado.Direcao}");
-
-            mensagem.AppendLine(
-                $"⭐ Força: {resultado.Forca}");
-
-            mensagem.AppendLine(
-                $"🎯 Pontuação: {resultado.Pontuacao}/100");
-
-            mensagem.AppendLine(
-                $"💰 Preço: {resultado.PrecoAtual:0.########}");
-
-            mensagem.AppendLine();
-
-
-            // ==========================================
-            // CONTEXTO
-            // ==========================================
-
-            mensagem.AppendLine(
-                "📊 CONTEXTO");
-
-            mensagem.AppendLine(
-                $"📈 2H: {resultado.Tendencia2H}");
-
-            mensagem.AppendLine(
-                $"📈 1H: {resultado.Tendencia1H}");
-
-            mensagem.AppendLine(
-                $"📊 30M: {resultado.Estrutura30M}");
-
-            mensagem.AppendLine(
-                $"🔄 15M: {resultado.Pullback15M}");
-
-            mensagem.AppendLine(
-                $"⚡ 5M: {resultado.Confirmacao5M}");
-
-            mensagem.AppendLine();
-
-
-            // ==========================================
-            // INDICADORES
-            // ==========================================
-
-            mensagem.AppendLine(
-                "📐 INDICADORES");
-
-            mensagem.AppendLine(
-                $"〽️ Médias 10/50/200: {leituraMedias}");
-
-            mensagem.AppendLine(
-                $"📊 RSI 5M: {resultado.Rsi14_5M:0.00}");
-
-            mensagem.AppendLine(
-                $"📊 RSI 15M: {resultado.Rsi14_15M:0.00}");
-
-            mensagem.AppendLine(
-                $"➡️ RSI: {leituraRsi}");
-
-            mensagem.AppendLine(
-                $"📉 MACD: {leituraMacd}");
-
-            mensagem.AppendLine(
-                $"📶 Bollinger: {leituraBollinger}");
-
-            mensagem.AppendLine();
-
-
-            // ==========================================
-            // MÉDIAS 5M
-            // ==========================================
-
-            mensagem.AppendLine(
-                "📍 MÉDIAS 5M");
-
-            mensagem.AppendLine(
-                $"EMA 10: {resultado.Media10_5M:0.########}");
-
-            mensagem.AppendLine(
-                $"EMA 50: {resultado.Media50_5M:0.########}");
-
-            mensagem.AppendLine(
-                $"EMA 200: {resultado.Media200_5M:0.########}");
-
-            mensagem.AppendLine();
-
-
-            // ==========================================
-            // NÍVEIS
-            // ==========================================
-
-            mensagem.AppendLine(
-                "🎯 NÍVEIS");
-
-            mensagem.AppendLine(
-                $"🛡️ Suporte: {resultado.Suporte:0.########}");
-
-            mensagem.AppendLine(
-                $"🚧 Resistência: {resultado.Resistencia:0.########}");
-
-            mensagem.AppendLine();
-
-
-            // ==========================================
-            // HORÁRIO
-            // ==========================================
-
-            mensagem.AppendLine(
-                $"🕐 Vela: {resultado.DataHora:dd/MM/yyyy HH:mm}");
-
-            mensagem.AppendLine();
-
-            mensagem.AppendLine(
-                "⚠️ Sinal gerado pelo Visão de Águia.");
 
             return mensagem.ToString();
         }
