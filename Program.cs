@@ -69,6 +69,42 @@ builder.Services.AddHostedService<RoboMercadoBackgroundService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<Usuario>>();
+
+    var usuario = await userManager.FindByEmailAsync(
+        "walaceleoric@gmail.com");
+
+    if (usuario != null)
+    {
+        var novaSenha = Environment.GetEnvironmentVariable(
+            "ADMIN_RESET_PASSWORD");
+
+        if (!string.IsNullOrWhiteSpace(novaSenha))
+        {
+            var token = await userManager
+                .GeneratePasswordResetTokenAsync(usuario);
+
+            var resultado = await userManager.ResetPasswordAsync(
+                usuario, token, novaSenha);
+
+            if (resultado.Succeeded)
+            {
+                usuario.Ativo = true;
+                await userManager.UpdateAsync(usuario);
+
+                Console.WriteLine("Senha redefinida com sucesso!");
+            }
+            else
+            {
+                foreach (var erro in resultado.Errors)
+                    Console.WriteLine(erro.Description);
+            }
+        }
+    }
+}
 
 if (!app.Environment.IsDevelopment())
 {
