@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VisaoDeAguia.Models;
@@ -173,11 +174,19 @@ namespace VisaoDeAguia.Controllers
             // O administrador precisa liberar
             // o usuário primeiro.
 
+            // Informações para a confirmação do cadastro
+            // e mensagem personalizada do WhatsApp.
+
             TempData["CadastroSucesso"] =
-                "Cadastro realizado com sucesso! " +
-                "Seu acesso está aguardando liberação. " +
-                "Avise pelo WhatsApp (27) 98843-3016 " +
-                "que você concluiu o cadastro.";
+                "Seu cadastro foi realizado com sucesso! " +
+                "Para acessar a plataforma, falta apenas " +
+                "ativar sua assinatura mensal.";
+
+            TempData["CadastroNome"] =
+                usuario.Nome;
+
+            TempData["CadastroEmail"] =
+                email;
 
             return RedirectToAction(
                 nameof(Login));
